@@ -20,6 +20,7 @@
 #responsesApp .page { width: 100%; min-width: 0; max-width: 1240px; }
 #responsesApp .mgr-section[hidden] { display: none !important; }
 #responsesApp .mgr-section { margin: 0; }
+html:has(#responsesApp:not([hidden]) .page[data-mgr-active="overview"]) { scrollbar-gutter: stable; }
 #responsesApp .page[data-mgr-active="overview"] {
   justify-self: center;
   max-width: 1480px;
@@ -63,7 +64,15 @@
   #responsesApp .mgr-filter-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @container staff-dashboard (max-width: 479px) {
-  #responsesApp .mgr-filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #responsesApp .mgr-filter-grid {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: max(126px, 43%);
+    overflow-x: auto;
+    scrollbar-width: thin;
+    margin: -5px;
+    padding: 5px;
+  }
 }
 #responsesApp .mgr-field { position: relative; min-width: 0; }
 #responsesApp .mgr-field-icon {
@@ -257,6 +266,7 @@
   background: transparent;
   color: var(--ink-2);
   font-size: 13px;
+  font-weight: 600;
   overflow-wrap: anywhere;
 }
 #responsesApp .mgr-segments button:hover { color: var(--ink); }
@@ -264,7 +274,6 @@
   border-color: var(--line-strong);
   background: var(--surface);
   color: var(--brand);
-  font-weight: 650;
 }
 #responsesApp .mgr-trend-scroll { overflow-x: auto; }
 #responsesApp .mgr-chart { display: block; width: 100%; height: auto; }
@@ -505,4 +514,5 @@
 #responsesApp .mgr-trend-scope { margin: 0 0 12px; }
 #responsesApp .mgr-alert-explanation { margin-bottom: 10px; color: var(--ink-2); font-size: 13px; }
 
-#responsesApp :is(#mgrFilters, #mgrResetFilters)[hidden] { display: none; }
+/* The dashboard tabs and panels keep their position while the header changes. */
+#responsesApp :is(#mgrFilters, #mgrResetFilters, #mgrSampleNotice)[inert] { visibility: hidden; }

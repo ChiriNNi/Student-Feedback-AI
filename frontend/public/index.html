@@ -9,8 +9,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;0,7..72,700;1,7..72,400&display=swap" rel="stylesheet">
 <meta name="theme-color" content="#1f3a68">
 <link rel="stylesheet" href="/pulse.css?v=2">
-<link rel="stylesheet" href="/sprint5.css?v=17">
-<link rel="stylesheet" href="/sprint6.css?v=2">
+<link rel="stylesheet" href="/sprint5.css?v=20">
+<link rel="stylesheet" href="/sprint6.css?v=3">
 </head>
 <body>
 
@@ -473,7 +473,7 @@
           <select id="mgrTarget"><option value="">All courses &amp; services</option></select>
         </div>
       </div>
-      <p class="mgr-chart-footnote" id="mgrSampleNotice" hidden>Includes synthetic demo feedback.</p>
+      <p class="mgr-chart-footnote" id="mgrSampleNotice" inert>Includes synthetic demo feedback.</p>
       <template id="mgrFilterPickerTemplate">
         <button type="button" class="mgr-picker-trigger">
           <span></span>
@@ -2655,8 +2655,8 @@ $("mgrTrendSentiment").addEventListener("click", () => {
 function selectDashboardView(view) {
   const showFilters = view === "overview" || view === "alerts";
   closeDashboardFilterPicker();
-  $("mgrFilters").hidden = !showFilters;
-  $("mgrResetFilters").hidden = !showFilters;
+  $("mgrFilters").inert = !showFilters;
+  $("mgrResetFilters").inert = !showFilters;
   $("mgrDashboardSections").querySelectorAll("[data-dashboard-view]").forEach(button =>
     button.setAttribute("aria-pressed", String(button.dataset.dashboardView === view)));
   $("overviewSection").querySelectorAll("[data-dashboard-panel]").forEach(panel => {
@@ -2853,7 +2853,7 @@ async function loadResponses() {
   const request = ++analyticsRequest;
   Object.assign(rspState, { data: null, analytics: null, summary: null, keywords: null,
     alerts: null, university: null, compare: {} });
-  $("mgrSampleNotice").hidden = true;
+  $("mgrSampleNotice").inert = true;
   renderKpis(null);
   renderManagerOverview();
   renderUniversityStats(true);
@@ -2902,7 +2902,7 @@ async function loadResponses() {
   const { ok, status, data, network } = responsesResult;
   if ([status, analyticsResult.status].some(code => code === 401 || code === 403)) return sessionRevoked();
   rspState.analytics = analyticsResult.ok ? analyticsResult.data : null;
-  $("mgrSampleNotice").hidden = !rspState.analytics?.sample_data_present;
+  $("mgrSampleNotice").inert = !rspState.analytics?.sample_data_present;
   rspState.data = ok ? data : null;
 
   renderUniversityStats();
@@ -3779,7 +3779,7 @@ async function checkHealth() {
 })();
 </script>
 <script src="/university-ui.js"></script>
-<script src="/sprint6.js?v=1"></script>
-<script src="/staff-i18n.js?v=10"></script>
+<script src="/sprint6.js?v=2"></script>
+<script src="/staff-i18n.js?v=11"></script>
 </body>
 </html>

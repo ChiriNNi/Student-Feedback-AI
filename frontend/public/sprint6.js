@@ -262,43 +262,88 @@
   });
 
   function showCorrection(feedback, categories) {
-    const chosen = new Map((feedback.topics || []).map(topic => [topic, tones[feedback.aspects?.[topic]] ? feedback.aspects[topic] : toneOf(feedback.sentiment)]));
-    openEditor("Correct analysis", `<div class="workflow-feedback"><b>${h(feedback.target)}</b>
-      ${feedback.comment ? `<p class="rsp-text">${highlightPh(feedback.comment)}</p>` : "<p>No written comment, ratings only.</p>"}</div>
-      <div class="workflow-fields">
-        ${select("sentiment", "Overall sentiment", Object.entries(tones), toneOf(feedback.sentiment))}
-        <div class="workflow-wide"><h3>Topic labels</h3><div id="workflowTopicLabels"></div>
-        ${select("addTopic", "Add category", [["", "Choose a topic"]], "")}</div>
-        ${textarea("reason", "Reason for correction (optional)", "", 300)}
-      </div>`, async data => {
+    const overall = toneOf(feedback.sentiment);
+    const chosen = new Map((feedback.topics || []).map(topic => {
+      const tone = feedback.aspects?.[topic];
+      return [topic, Object.hasOwn(tones, tone) ? tone : overall];
+    }));
+    const toneOptions = Object.entries(tones);
+    const chevron = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 7.5 5 5 5-5"/></svg>';
+    openEditor("Correct analysis", `<div class="correction-fields">
+      <figure class="correction-feedback">
+        <figcaption><span>Student feedback</span><strong>${h(feedback.target)}</strong></figcaption>
+        ${feedback.comment ? `<blockquote class="fx-text rsp-text">${highlightPh(feedback.comment)}</blockquote>`
+          : '<p class="fx-text is-empty">No written comment, ratings only.</p>'}
+      </figure>
+      <fieldset class="correction-sentiment" aria-describedby="correctionSentimentHelp">
+        <legend>Overall sentiment</legend>
+        <p class="workflow-help" id="correctionSentimentHelp">Choose the tone of the feedback as a whole.</p>
+        <div class="fx-seg correction-tone-options">
+          ${toneOptions.map(([tone, label]) => `<label>
+            <input class="fx-sr" type="radio" name="sentiment" value="${tone}"${tone === overall ? " checked" : ""}>
+            <span class="is-${tone}"><i class="fa-dot" aria-hidden="true"></i>${label}</span>
+          </label>`).join("")}
+        </div>
+      </fieldset>
+      <section class="correction-topics" aria-labelledby="correctionTopicsHeading">
+        <h3 id="correctionTopicsHeading">Topics mentioned</h3>
+        <p class="workflow-help">Set the tone for each topic. Add missing topics or remove ones that do not apply.</p>
+        <div class="correction-topic-list" id="workflowTopicLabels"></div>
+        <div class="correction-add">
+          <span class="fx-select">
+            <select name="addTopic" aria-label="Choose a topic"></select>${chevron}
+          </span>
+          <button class="btn-sm" type="button" data-add-topic>Add topic</button>
+        </div>
+      </section>
+      <label>Reason for correction (optional)<textarea name="reason" rows="2" maxlength="300"></textarea></label>
+    </div>`, async data => {
       await request(`/admin/feedback/${feedback.id}/analysis`, { method: "PATCH", body: {
         sentiment: data.get("sentiment"), topics: [...chosen.keys()], aspects: Object.fromEntries(chosen), reason: data.get("reason"),
       } });
       return () => { toast("Analysis saved."); loadResponses(); };
-    });
+    }, "Save correction");
+    fields.scrollTop = 0;
+    const list = $("workflowTopicLabels");
     const picker = fields.querySelector('[name="addTopic"]');
+    const add = fields.querySelector("[data-add-topic]");
     const render = () => {
-      $("workflowTopicLabels").innerHTML = [...chosen].map(([topic, tone], i) => `<div class="workflow-label-row">
-        <span>${h(topic)}</span>${select(`topicTone${i}`, "Topic sentiment", Object.entries(tones), tone)}
-        <button type="button" class="btn-sm" data-remove-topic="${i}">Remove</button></div>`).join("");
-      picker.innerHTML = options([["", "Choose a topic"], ...categories.filter(c => c.is_active && !chosen.has(c.name))
-        .map(c => [c.name, c.name])], "");
-      picker.disabled = picker.options.length < 2;
+      list.innerHTML = [...chosen].map(([topic, tone], i) => `<div class="correction-topic">
+        <strong id="correction-topic-${i}">${h(topic)}</strong>
+        <label><span id="correction-tone-${i}">Topic sentiment</span>
+          <span class="fx-select"><select data-topic-tone="${i}" aria-labelledby="correction-topic-${i} correction-tone-${i}">
+            ${options(toneOptions, tone)}
+          </select>${chevron}</span>
+        </label>
+        <button type="button" class="btn-sm" data-remove-topic="${i}" aria-labelledby="correction-remove-${i} correction-topic-${i}">
+          <span id="correction-remove-${i}">Remove</span>
+        </button>
+      </div>`).join("") || '<p class="correction-empty">No topics selected.</p>';
+      const available = categories.filter(c => c.is_active && !chosen.has(c.name)).map(c => [c.name, c.name]);
+      picker.innerHTML = options([["", available.length ? "Choose a topic" : "No topics available to add"], ...available], "");
+      picker.disabled = !available.length;
+      add.disabled = true;
     };
-    fields.querySelector("#workflowTopicLabels").addEventListener("change", event => {
-      const index = Number(event.target.name.replace("topicTone", ""));
-      chosen.set([...chosen.keys()][index], event.target.value);
+    list.addEventListener("change", event => {
+      const select = event.target.closest("[data-topic-tone]");
+      if (select) chosen.set([...chosen.keys()][Number(select.dataset.topicTone)], select.value);
     });
-    fields.querySelector("#workflowTopicLabels").addEventListener("click", event => {
+    list.addEventListener("click", event => {
       const button = event.target.closest("[data-remove-topic]");
       if (!button) return;
       chosen.delete([...chosen.keys()][Number(button.dataset.removeTopic)]);
       render();
-      picker.focus();
+      const destination = picker.disabled
+        ? list.querySelector("[data-remove-topic]") || fields.querySelector('[name="sentiment"]:checked')
+        : picker;
+      destination.focus();
     });
-    picker.addEventListener("change", () => {
-      if (picker.value) chosen.set(picker.value, fields.querySelector('[name="sentiment"]').value);
+    picker.addEventListener("change", () => { add.disabled = !picker.value; });
+    add.addEventListener("click", () => {
+      if (!picker.value) return;
+      chosen.set(picker.value, fields.querySelector('[name="sentiment"]:checked').value);
       render();
+      list.lastElementChild.querySelector("select").focus();
     });
     render();
   }
