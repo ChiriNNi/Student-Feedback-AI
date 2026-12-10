@@ -314,6 +314,26 @@ Notes:
   `DATABASE_URL` may use the `postgres://` or `postgresql://` form that hosting
   providers show.
 
+### Alternative: a shared company server (cloud-001)
+
+`docker-compose.server.yml` runs the whole stack next to other projects without
+disturbing them: its own project name, network and database volume, limits of
+about 0.9 GB RAM and 1.75 CPU cores, no Linux capabilities and a read-only
+filesystem for the API and the web server. Only `127.0.0.1:8910` is published;
+the host nginx forwards the site to it, and the database and the API are
+reachable only inside the project's private network.
+
+```bash
+git clone https://github.com/ChiriNNi/Student-Feedback-AI.git ~/pulse-sdu && cd ~/pulse-sdu
+cp deploy/server.env.example .env && chmod 600 .env   # fill POSTGRES_PASSWORD, JWT_SECRET, DEMO_PASSWORD
+docker compose -f docker-compose.server.yml up -d --build
+```
+
+Then add the nginx site from `deploy/pulse.nginx.conf` and run certbot for it
+(the commands are at the top of that file). To update: `git pull` and the same
+`docker compose … up -d --build`. To remove everything:
+`docker compose -f docker-compose.server.yml down -v`.
+
 ---
 
 ## Stopping / resetting
