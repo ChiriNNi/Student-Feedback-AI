@@ -331,13 +331,14 @@
 
   function preferencesMarkup() {
     return `<div class="preference-block">
-      <label>${text("language")}
-        <select data-ui-lang-select aria-label="${text("language")}">
+      <div class="preference-language">
+        <label for="loginLanguage">${text("language")}</label>
+        <select id="loginLanguage" data-ui-lang-select>
           <option value="en"${language === "en" ? " selected" : ""}>English</option>
           <option value="ru"${language === "ru" ? " selected" : ""}>Русский</option>
           <option value="kk"${language === "kk" ? " selected" : ""}>Қазақша</option>
         </select>
-      </label>
+      </div>
       <div class="appearance-control" role="group" aria-label="${text("appearance")}">
         <span>${text("appearance")}</span>
         <button type="button" data-set-theme="light">${text("light")}</button>

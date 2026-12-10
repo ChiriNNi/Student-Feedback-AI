@@ -21,6 +21,7 @@
   let actions = [];
   let actionFilter = "";
   let actionsRequest = 0;
+  const pendingActionStatuses = new Set();
   let editorRequest = 0;
   let saveEditor = null;
 
@@ -44,13 +45,15 @@
   const options = (entries, selected) => entries.map(([value, label]) =>
     `<option value="${h(String(value))}"${value === selected ? " selected" : ""}>${h(label)}</option>`).join("");
   const select = (name, label, entries, value, attrs = "") =>
-    `<label>${h(label)}<select name="${name}" ${attrs}>${options(entries, value)}</select></label>`;
+    `<div class="workflow-select-field"><label for="workflow-select-${name}">${h(label)}</label>
+      <select id="workflow-select-${name}" name="${name}" ${attrs}>${options(entries, value)}</select></div>`;
   const input = (name, label, value = "", attrs = "") =>
     `<label>${h(label)}<input name="${name}" value="${h(value)}" ${attrs}></label>`;
   const textarea = (name, label, value, maxlength) =>
     `<label class="workflow-wide">${h(label)}<textarea name="${name}" rows="3" maxlength="${maxlength}">${h(value || "")}</textarea></label>`;
   const badge = (key, labels) => `<span class="workflow-badge is-${key}">${h(labels[key] || key)}</span>`;
   const primary = (type, label) => `<button class="btn-sm workflow-primary" type="button" data-workflow-new="${type}">${label}</button>`;
+  const topicColor = topic => /^#[0-9a-f]{6}$/i.test(topic.color) ? topic.color : "#8b5cff";
 
   function setEditorError(message = "") {
     errorBox.textContent = message;
@@ -121,12 +124,15 @@
   }
 
   function topicRow(topic) {
-    return `<article class="workflow-row">
+    const titleId = `topic-category-${topic.id}`;
+    const keywords = topic.keywords || [];
+    return `<article class="workflow-row workflow-topic-row">
       <div class="workflow-row-main">
-        <div class="workflow-row-title"><span class="workflow-color" style="--topic-color:${h(/^#[0-9a-f]{6}$/i.test(topic.color) ? topic.color : "#8b5cff")}" aria-hidden="true"></span>
-          <h2>${h(topic.name)}</h2>${badge(topic.is_active ? "active" : "inactive", { active: "Active", inactive: "Inactive" })}</div>
-        <ul class="workflow-keywords">${(topic.keywords || []).slice(0, 6).map(word => `<li>${h(word)}</li>`).join("")}
-          ${topic.keywords?.length > 6 ? `<li>+${topic.keywords.length - 6}</li>` : ""}</ul>
+        <div class="workflow-row-title"><span class="workflow-color" style="--topic-color:${topicColor(topic)}" aria-hidden="true"></span>
+          <h2 id="${titleId}">${h(topic.name)}</h2>${badge(topic.is_active ? "active" : "inactive", { active: "Active", inactive: "Inactive" })}</div>
+        ${keywords.length ? `<ul class="workflow-keywords" role="list" tabindex="0" aria-labelledby="${titleId}" data-no-i18n>
+          ${keywords.map(word => `<li>${h(word)}</li>`).join("")}
+        </ul>` : ""}
       </div>
       <button type="button" class="btn-sm" data-workflow-edit="${topic.id}">Edit</button>
     </article>`;
@@ -144,17 +150,21 @@
 
   async function loadAdminWorkspace(view, preserveSearch = false) {
     if (!roleIs("admin")) return;
+    const opening = adminApp.hidden;
+    if (opening) showPage("admin");
     if (!preserveSearch) adminQuery = "";
     adminView = view;
     adminData = [];
     const revision = ++adminRequest;
     $("adminUsersWorkspace").hidden = true;
     adminWorkspace.hidden = false;
-    $("adminApp").querySelector('[data-nav="admin"]').removeAttribute("aria-current");
-    $("adminApp").querySelectorAll("[data-admin-workspace]").forEach(button => {
-      if (button.dataset.adminWorkspace === view) button.setAttribute("aria-current", "page");
-      else button.removeAttribute("aria-current");
-    });
+    adminApp.querySelector('[data-nav="admin"]').removeAttribute("aria-current");
+    for (const button of adminApp.querySelectorAll("[data-admin-workspace]")) {
+      if (button.dataset.adminWorkspace === view) {
+        button.setAttribute("aria-current", "page");
+        if (opening) button.focus({ preventScroll: true });
+      } else button.removeAttribute("aria-current");
+    }
     const [title, description, create] = adminHeading();
     adminWorkspace.innerHTML = `<header class="adm-head"><div><h1>${title}</h1><p>${description}</p></div>${primary(view, create)}</header>
       <section class="workflow-surface" aria-label="${title}">
@@ -238,8 +248,8 @@
     });
   }
 
-  $("adminApp").addEventListener("click", event => {
-    const nav = event.target.closest("[data-admin-workspace]");
+  document.addEventListener("click", event => {
+    const nav = event.target.closest(".rail-nav [data-admin-workspace]");
     if (nav) loadAdminWorkspace(nav.dataset.adminWorkspace);
   });
   adminWorkspace.addEventListener("input", event => {
@@ -261,14 +271,25 @@
     return adminView === "surveys" ? openSurveyEditor(item) : openTopicEditor(item);
   });
 
+  function correctionToneOptions(name, selected) {
+    return `<div class="correction-tone-options">${Object.entries(tones).map(([tone, label]) => `<label>
+      <input class="fx-sr" type="radio" name="${name}" value="${tone}"${tone === selected ? " checked" : ""}>
+      <span class="correction-tone-option is-${tone}">
+        <span class="correction-tone-mark" aria-hidden="true">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 8 2.5 2.5L12 5"/></svg>
+        </span>
+        <span>${label}</span>
+      </span>
+    </label>`).join("")}</div>`;
+  }
+
   function showCorrection(feedback, categories) {
     const overall = toneOf(feedback.sentiment);
     const chosen = new Map((feedback.topics || []).map(topic => {
       const tone = feedback.aspects?.[topic];
       return [topic, Object.hasOwn(tones, tone) ? tone : overall];
     }));
-    const toneOptions = Object.entries(tones);
-    const chevron = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 7.5 5 5 5-5"/></svg>';
+    const plus = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg>';
     openEditor("Correct analysis", `<div class="correction-fields">
       <figure class="correction-feedback">
         <figcaption><span>Student feedback</span><strong>${h(feedback.target)}</strong></figcaption>
@@ -278,23 +299,28 @@
       <fieldset class="correction-sentiment" aria-describedby="correctionSentimentHelp">
         <legend>Overall sentiment</legend>
         <p class="workflow-help" id="correctionSentimentHelp">Choose the tone of the feedback as a whole.</p>
-        <div class="fx-seg correction-tone-options">
-          ${toneOptions.map(([tone, label]) => `<label>
-            <input class="fx-sr" type="radio" name="sentiment" value="${tone}"${tone === overall ? " checked" : ""}>
-            <span class="is-${tone}"><i class="fa-dot" aria-hidden="true"></i>${label}</span>
-          </label>`).join("")}
-        </div>
+        ${correctionToneOptions("sentiment", overall)}
       </fieldset>
       <section class="correction-topics" aria-labelledby="correctionTopicsHeading">
         <h3 id="correctionTopicsHeading">Topics mentioned</h3>
         <p class="workflow-help">Set the tone for each topic. Add missing topics or remove ones that do not apply.</p>
         <div class="correction-topic-list" id="workflowTopicLabels"></div>
-        <div class="correction-add">
-          <span class="fx-select">
-            <select name="addTopic" aria-label="Choose a topic"></select>${chevron}
-          </span>
-          <button class="btn-sm" type="button" data-add-topic>Add topic</button>
-        </div>
+        <details class="correction-topic-picker">
+          <summary class="btn-sm">
+            ${plus}<span>Choose a topic</span>
+            <svg class="correction-picker-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 7.5 5 5 5-5"/></svg>
+          </summary>
+          <div class="correction-picker-panel">
+            <label class="correction-picker-search">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 4 4"/></svg>
+              <input type="search" aria-label="Search topics" placeholder="Search topics" autocomplete="off">
+            </label>
+            <span class="fx-sr" id="correctionAddTopicLabel">Add topic</span>
+            <ul class="correction-picker-options"></ul>
+            <p class="workflow-help correction-picker-empty" role="status" hidden>No matching topics</p>
+          </div>
+        </details>
+        <p class="workflow-help correction-picker-unavailable" hidden>No topics available to add</p>
       </section>
       <label>Reason for correction (optional)<textarea name="reason" rows="2" maxlength="300"></textarea></label>
     </div>`, async data => {
@@ -305,45 +331,88 @@
     }, "Save correction");
     fields.scrollTop = 0;
     const list = $("workflowTopicLabels");
-    const picker = fields.querySelector('[name="addTopic"]');
-    const add = fields.querySelector("[data-add-topic]");
+    const picker = fields.querySelector(".correction-topic-picker");
+    const trigger = picker.querySelector("summary");
+    const panel = picker.querySelector(".correction-picker-panel");
+    const search = panel.querySelector("input");
+    const topicOptions = panel.querySelector("ul");
+    const empty = panel.querySelector(".correction-picker-empty");
+    const unavailable = fields.querySelector(".correction-picker-unavailable");
+    const activeCategories = categories.filter(category => category.is_active);
+
+    function filterTopics() {
+      const query = search.value.trim().toLocaleLowerCase();
+      for (const option of topicOptions.children) {
+        const name = option.querySelector(".correction-picker-name").textContent;
+        option.hidden = !name.toLocaleLowerCase().includes(query) && !option.dataset.topicName.toLocaleLowerCase().includes(query);
+      }
+      empty.hidden = Boolean(topicOptions.querySelector("li:not([hidden])"));
+      topicOptions.scrollTop = 0;
+    }
+
     const render = () => {
-      list.innerHTML = [...chosen].map(([topic, tone], i) => `<div class="correction-topic">
+      list.innerHTML = [...chosen].map(([topic, tone], i) => `<div class="correction-topic" data-topic-index="${i}">
         <strong id="correction-topic-${i}">${h(topic)}</strong>
-        <label><span id="correction-tone-${i}">Topic sentiment</span>
-          <span class="fx-select"><select data-topic-tone="${i}" aria-labelledby="correction-topic-${i} correction-tone-${i}">
-            ${options(toneOptions, tone)}
-          </select>${chevron}</span>
-        </label>
-        <button type="button" class="btn-sm" data-remove-topic="${i}" aria-labelledby="correction-remove-${i} correction-topic-${i}">
+        <fieldset class="correction-topic-tone" aria-labelledby="correction-tone-${i} correction-topic-${i}">
+          <legend class="fx-sr" id="correction-tone-${i}">Topic sentiment</legend>
+          ${correctionToneOptions(`topicTone${i}`, tone)}
+        </fieldset>
+        <button type="button" class="btn-sm correction-remove" data-remove-topic="${i}" aria-labelledby="correction-remove-${i} correction-topic-${i}">
           <span id="correction-remove-${i}">Remove</span>
         </button>
       </div>`).join("") || '<p class="correction-empty">No topics selected.</p>';
-      const available = categories.filter(c => c.is_active && !chosen.has(c.name)).map(c => [c.name, c.name]);
-      picker.innerHTML = options([["", available.length ? "Choose a topic" : "No topics available to add"], ...available], "");
-      picker.disabled = !available.length;
-      add.disabled = true;
+      const available = activeCategories.filter(category => !chosen.has(category.name));
+      picker.hidden = !available.length;
+      unavailable.hidden = Boolean(available.length);
+      topicOptions.innerHTML = available.map(category => `<li data-topic-name="${h(category.name)}">
+        <button type="button" data-add-topic="${h(category.id)}" aria-labelledby="correctionAddTopicLabel correction-available-${h(category.id)}">
+          <span class="workflow-color" style="--topic-color:${topicColor(category)}" aria-hidden="true"></span>
+          <span class="correction-picker-name" id="correction-available-${h(category.id)}">${h(category.name)}</span>
+          ${plus}
+        </button>
+      </li>`).join("");
+      filterTopics();
     };
     list.addEventListener("change", event => {
-      const select = event.target.closest("[data-topic-tone]");
-      if (select) chosen.set([...chosen.keys()][Number(select.dataset.topicTone)], select.value);
+      const radio = event.target;
+      if (!radio.matches('input[type="radio"]:checked')) return;
+      const { topicIndex } = radio.closest("[data-topic-index]").dataset;
+      chosen.set([...chosen.keys()][Number(topicIndex)], radio.value);
     });
     list.addEventListener("click", event => {
       const button = event.target.closest("[data-remove-topic]");
       if (!button) return;
       chosen.delete([...chosen.keys()][Number(button.dataset.removeTopic)]);
       render();
-      const destination = picker.disabled
+      const destination = picker.hidden
         ? list.querySelector("[data-remove-topic]") || fields.querySelector('[name="sentiment"]:checked')
-        : picker;
+        : picker.open ? search : trigger;
       destination.focus();
     });
-    picker.addEventListener("change", () => { add.disabled = !picker.value; });
-    add.addEventListener("click", () => {
-      if (!picker.value) return;
-      chosen.set(picker.value, fields.querySelector('[name="sentiment"]:checked').value);
+    picker.addEventListener("toggle", () => {
+      if (!picker.open || !dialog.open) return;
+      search.value = "";
+      filterTopics();
+      search.focus({ preventScroll: true });
+      panel.scrollIntoView({ block: "nearest" });
+    });
+    picker.addEventListener("keydown", event => {
+      if (event.key === "Enter" && event.target === search) event.preventDefault();
+      if (event.key === "Escape" && picker.open) {
+        event.preventDefault();
+        picker.open = false;
+        trigger.focus();
+      }
+    });
+    search.addEventListener("input", filterTopics);
+    topicOptions.addEventListener("click", event => {
+      const button = event.target.closest("[data-add-topic]");
+      const category = button && activeCategories.find(item => String(item.id) === button.dataset.addTopic);
+      if (!category || chosen.has(category.name)) return;
+      chosen.set(category.name, fields.querySelector('[name="sentiment"]:checked').value);
+      picker.open = false;
       render();
-      list.lastElementChild.querySelector("select").focus();
+      list.lastElementChild.querySelector("input:checked").focus();
     });
     render();
   }
@@ -356,18 +425,21 @@
   };
 
   function actionRow(action) {
+    const saving = pendingActionStatuses.has(action.id);
     return `<article class="workflow-row workflow-action-row">
       <div class="workflow-row-main">
-        <div class="workflow-row-title"><h2>${h(action.title)}</h2>${badge(action.status, actionStatuses)}</div>
+        <div class="workflow-row-title"><h2 id="action-title-${action.id}">${h(action.title)}</h2></div>
         <p>${h([action.topic || "Unlinked action", action.target, action.owner].filter(Boolean).join(" · "))}</p>
         ${action.description ? `<p class="workflow-description">${h(action.description)}</p>` : ""}
         ${action.due_date ? `<p class="${action.overdue ? "workflow-overdue" : ""}">${action.overdue ? "Overdue" : "Due"} · <time datetime="${h(action.due_date)}">${h(action.due_date)}</time></p>` : ""}
       </div>
-      <div class="workflow-row-actions">
-        <label class="fx-sr" for="action-status-${action.id}">Action status</label>
-        <select class="workflow-status-select" id="action-status-${action.id}" data-action-status="${action.id}">${options(Object.entries(actionStatuses), action.status)}</select>
-        <button type="button" class="btn-sm" data-edit-action="${action.id}">Edit</button>
+      <div class="workflow-action-statuses" role="group" data-action-id="${action.id}"
+        aria-labelledby="action-status-${action.id} action-title-${action.id}"${saving ? ' aria-busy="true" aria-disabled="true"' : ""}>
+        <span class="fx-sr" id="action-status-${action.id}">Action status</span>
+        ${Object.entries(actionStatuses).map(([status, label]) => `<button type="button" class="btn-sm is-${status}"
+          data-action-status="${status}" aria-pressed="${action.status === status}">${label}</button>`).join("")}
       </div>
+      <button type="button" class="btn-sm" data-edit-action="${action.id}">Edit</button>
     </article>`;
   }
 
@@ -471,31 +543,48 @@
       actionFilter = button.dataset.actionFilter;
       renderActions();
       actionsWorkspace.querySelector(`[data-action-filter="${actionFilter}"]`).focus();
-    } else if (button.dataset.workflowNew) openActionEditor();
+    } else if (button.dataset.actionStatus) updateActionStatus(button);
+    else if (button.dataset.workflowNew) openActionEditor();
     else if (button.dataset.editAction) openActionEditor(actions.find(action => action.id === Number(button.dataset.editAction)));
   });
-  actionsWorkspace.addEventListener("change", async event => {
-    const select = event.target.closest("[data-action-status]");
-    if (!select || !roleIs("manager")) return;
-    const action = actions.find(item => item.id === Number(select.dataset.actionStatus));
-    if (!action) return;
-    select.disabled = true;
+
+  async function updateActionStatus(button) {
+    const group = button.closest("[data-action-id]");
+    const id = Number(group.dataset.actionId);
+    const status = button.dataset.actionStatus;
+    const action = actions.find(item => item.id === id);
+    if (!action || action.status === status || pendingActionStatuses.has(id)) return;
+
+    const token = currentSession.token;
+    pendingActionStatuses.add(id);
+    group.setAttribute("aria-busy", "true");
+    group.setAttribute("aria-disabled", "true");
+    let updated;
     try {
-      const updated = await request(`/actions/${action.id}/status`, { method: "PATCH", body: { status: select.value } });
-      actions = actions.map(item => item.id === updated.id ? updated : item);
-      if (!actionsWorkspace.hidden) {
-        renderActions();
-        (actionsWorkspace.querySelector(`[data-action-status="${updated.id}"]`)
-          || actionsWorkspace.querySelector(`[data-action-filter="${actionFilter}"]`)).focus();
-      }
-      toast("Action status updated.");
+      updated = await request(`/actions/${id}/status`, { method: "PATCH", body: { status } });
     } catch (error) {
-      select.value = action.status;
-      toast(error.message);
-    } finally {
-      select.disabled = false;
+      if (currentSession?.token === token) toast(error.message);
     }
-  });
+    if (currentSession?.token !== token) return;
+
+    pendingActionStatuses.delete(id);
+    const groupSelector = `[data-action-id="${id}"]`;
+    const currentGroup = actionsWorkspace.querySelector(groupSelector);
+    currentGroup?.removeAttribute("aria-busy");
+    currentGroup?.removeAttribute("aria-disabled");
+    if (!updated) return;
+
+    actions = actions.map(item => item.id === id ? updated : item);
+    if (!actionsWorkspace.hidden) {
+      const restoreFocus = currentGroup?.contains(document.activeElement);
+      renderActions();
+      if (restoreFocus) {
+        (actionsWorkspace.querySelector(`${groupSelector} [aria-pressed="true"]`)
+          || actionsWorkspace.querySelector(`[data-action-filter="${actionFilter}"]`)).focus({ preventScroll: true });
+      }
+    }
+    toast("Action status updated.");
+  }
 
   fields.addEventListener("click", event => {
     const button = event.target.closest("button");
@@ -537,6 +626,7 @@
     actionsRequest += 1;
     editorRequest += 1;
     adminData = actions = [];
+    pendingActionStatuses.clear();
     adminQuery = actionFilter = "";
     adminWorkspace.replaceChildren();
     actionsWorkspace.replaceChildren();

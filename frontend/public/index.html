@@ -8,9 +8,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;0,7..72,700;1,7..72,400&display=swap" rel="stylesheet">
 <meta name="theme-color" content="#1f3a68">
-<link rel="stylesheet" href="/pulse.css?v=2">
-<link rel="stylesheet" href="/sprint5.css?v=20">
-<link rel="stylesheet" href="/sprint6.css?v=3">
+<link rel="stylesheet" href="/pulse.css?v=3">
+<link rel="stylesheet" href="/sprint5.css?v=21">
+<link rel="stylesheet" href="/sprint6.css?v=8">
 </head>
 <body>
 
@@ -247,6 +247,11 @@
     </header>
   </template>
 
+  <template id="adminWorkspaceNav">
+    <button type="button" data-admin-workspace="surveys" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8m-8 4h8m-8 4h5"/></svg><span>Surveys</span></button>
+    <button type="button" data-admin-workspace="topics" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v8l9 9 8-8-9-9z"/><circle cx="7.5" cy="7.5" r="1"/></svg><span>Topic categories</span></button>
+  </template>
+
   <!-- ========== Admin panel (full page, admins only) ========== -->
   <div class="admin-app" id="adminApp" hidden>
     <aside class="rail">
@@ -254,15 +259,13 @@
         <button type="button" data-nav="feedback" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Give feedback</span></button>
         <button type="button" data-nav="responses" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Feedback analytics</span></button>
         <button type="button" data-nav="admin" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 3-5.5 6.5-5.5s6.5 1.9 6.5 5.5M16 11.5a3 3 0 1 0 0-6M18 14.8c2 .6 3.5 2.2 3.5 5.2"/></svg><span>Users</span></button>
-        <button type="button" data-admin-workspace="surveys"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8m-8 4h8m-8 4h5"/></svg><span>Surveys</span></button>
-        <button type="button" data-admin-workspace="topics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v8l9 9 8-8-9-9z"/><circle cx="7.5" cy="7.5" r="1"/></svg><span>Topic categories</span></button>
         <button type="button" data-nav="profile" id="admBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span class="lbl-txt">Profile</span></button>
       </nav>
       <div class="rail-foot" id="adminSidebarFooter">
         <div class="ui-tools" data-ui-tools></div>
         <div class="me-chip">
-          <span class="avatar role-admin" id="admAvatar">A</span>
-          <span class="me-txt"><b id="admMeName">Admin</b><small id="admMeEmail"></small></span>
+          <span class="avatar role-admin js-me-avatar">A</span>
+          <span class="me-txt"><b class="js-me-name">Admin</b><small class="js-me-email"></small></span>
         </div>
         <button type="button" class="btn-sm danger" id="admLogout">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
@@ -419,13 +422,13 @@
         <p class="fa-context" id="rspContext"></p>
       </div>
       <div class="head-actions">
-        <label class="scope-select">
+        <div class="scope-select">
           <span>Showing</span>
           <span class="fx-select">
             <select id="rspTarget" aria-label="Course or service to analyse"><option value="">Every course &amp; service</option></select>
             <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 7.5 5 5 5-5"/></svg>
           </span>
-        </label>
+        </div>
         <button type="button" class="btn-sm" id="rspRefresh">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
           Refresh
@@ -474,18 +477,18 @@
         </div>
       </div>
       <p class="mgr-chart-footnote" id="mgrSampleNotice" inert>Includes synthetic demo feedback.</p>
-      <template id="mgrFilterPickerTemplate">
-        <button type="button" class="mgr-picker-trigger">
+      <template id="selectPickerTemplate">
+        <button type="button" class="select-picker-trigger" aria-haspopup="listbox" aria-expanded="false" data-no-i18n>
           <span></span>
           <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 7.5 5 5 5-5"/></svg>
         </button>
-        <div class="mgr-picker" popover="auto">
-          <div class="mgr-picker-search">
+        <div class="select-picker" popover="auto">
+          <div class="select-picker-search">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 4 4"/></svg>
-            <input type="search" role="combobox" aria-label="Search options" aria-autocomplete="list" aria-expanded="true" placeholder="Search options…" autocomplete="off" autofocus>
+            <input type="search" role="combobox" aria-label="Search options" aria-autocomplete="list" aria-expanded="true" placeholder="Search options…" autocomplete="off">
           </div>
-          <ul class="mgr-picker-options" role="listbox"></ul>
-          <p class="mgr-picker-empty" role="status" hidden>No matching options</p>
+          <ul class="select-picker-options" role="listbox" tabindex="-1" data-no-i18n></ul>
+          <p class="select-picker-empty" role="status" hidden>No matching options</p>
         </div>
       </template>
 
@@ -530,10 +533,10 @@
             <h2 id="mgrTrendsTitle">Semester trends</h2>
             <div class="mgr-trend-controls">
               <button type="button" class="btn-sm mgr-control" id="mgrTrendSentiment" aria-pressed="true" aria-controls="trendAnalysis">Sentiment</button>
-              <label class="mgr-select mgr-topic-picker">
+              <div class="mgr-select mgr-topic-picker">
                 <select id="mgrTopicTrendSelect" aria-label="Topic" aria-controls="trendAnalysis" disabled><option value="">Choose a topic</option></select>
                 <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 7.5 5 5 5-5"/></svg>
-              </label>
+              </div>
             </div>
           </header>
           <p class="mgr-chart-footnote mgr-trend-scope">Filters apply to this chart. Select a semester to highlight it.</p>
@@ -572,7 +575,7 @@
           <div><h2 id="reportsSectionTitle">Reports</h2><p id="mgrReportScope"></p></div>
         </header>
         <div class="mgr-report-options">
-          <label class="mgr-report-field"><span>Report content</span>
+          <div class="mgr-report-field"><label for="mgrReportSection">Report content</label>
             <span class="mgr-select">
               <select id="mgrReportSection">
                 <option value="overview">Overview — satisfaction, response counts, sentiment</option>
@@ -584,13 +587,13 @@
               </select>
               <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 7.5 5 5 5-5"/></svg>
             </span>
-          </label>
-          <label class="mgr-report-field"><span>File format</span>
+          </div>
+          <div class="mgr-report-field"><label for="mgrReportFormat">File format</label>
             <span class="mgr-select">
               <select id="mgrReportFormat"><option value="pdf">PDF — ready to share at meetings</option><option value="xlsx">Excel (.xlsx) — editable table</option></select>
               <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 7.5 5 5 5-5"/></svg>
             </span>
-          </label>
+          </div>
         </div>
         <div class="mgr-report-preview" id="mgrReportPreview"></div>
         <div class="mgr-export-grid">
@@ -968,6 +971,7 @@
 
   <div class="toast" id="toast" role="status"></div>
 
+<script src="/select-picker.js?v=1"></script>
 <script>
 /* =========================================================
    CONFIG — the frontend is served by nginx, which proxies
@@ -1551,10 +1555,6 @@ const isMe = u => !!currentSession && u.id === currentSession.user.id;
 /* ---------- open / close ---------- */
 function openAdmin() {
   if (!currentSession || currentSession.user.role !== "admin") return;
-  const me = currentSession.user;
-  $("admMeName").textContent = me.name;
-  $("admMeEmail").textContent = me.email || "";
-  $("admAvatar").textContent = initials(me.name);
   showPage("admin");
   $("adminUsersWorkspace").hidden = false;
   $("adminOperationsWorkspace").hidden = true;
@@ -1829,6 +1829,7 @@ async function openUserModal(user) {
     userDept.value = user.department_id || "";
   }
   userRole.disabled = editing && isMe(user);
+  refreshSelectPickers(userForm);
   userPasswordOptionalTag.textContent = editing ? "leave blank to keep" : "";
   userPassword.placeholder = editing ? "New password (optional)" : "8+ chars, letters + digits";
   userSubmitText.textContent = editing ? "Save changes" : "Create user";
@@ -1903,6 +1904,7 @@ const sidebars = Object.values(PAGES).map(page => {
   const rail = page.querySelector(".rail");
   const nav = rail.querySelector(".rail-nav");
   const footer = rail.querySelector(".rail-foot");
+  if (page !== PAGES.feedback) nav.querySelector('[data-nav="admin"]').after($("adminWorkspaceNav").content.cloneNode(true));
   rail.prepend($("sidebarHeader").content.cloneNode(true));
   const toggle = rail.querySelector(".sidebar-toggle");
   toggle.setAttribute("aria-controls", `${nav.id} ${footer.id}`);
@@ -1947,6 +1949,7 @@ function showPage(name) {
       || (target === "responses" && STAFF.includes(me.role)) || (target === "admin" && me.role === "admin"));
     if (target === name) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
   });
+  for (const button of page.querySelectorAll("[data-admin-workspace]")) button.hidden = me.role !== "admin";
   window.scrollTo(0, 0);
   // Reloading the page brings you back to the same view.
   store.set("sessionStorage", "pulse.view", name);
@@ -1981,9 +1984,10 @@ function resetPages() {
   dashboardChartSelection = { ...DASHBOARD_RESET };
   dashboardTrendDirty = false;
   $("mgrTopicTrendSelect").value = "";
+  refreshSelectPickers($("mgrTopicTrendSelect"));
   $("mgrTrendSentiment").setAttribute("aria-pressed", "true");
   setComparisonType("course");
-  closeDashboardFilterPicker();
+  closeSelectPicker();
   $("mgrCompareSearch").value = "";
   selectDashboardView("overview");
   Object.assign(rspState, {
@@ -2317,7 +2321,7 @@ function toggleManagerMenu() {
 }
 const managerViews = { explorer: "explorerSection", overview: "overviewSection", actions: "actionsSection" };
 function selectManagerView(view = "overview") {
-  closeDashboardFilterPicker();
+  closeSelectPicker();
   if (!Object.prototype.hasOwnProperty.call(managerViews, view)) view = "overview";
   const isManager = currentSession?.user?.role === "manager";
   if (!isManager && view === "actions") view = "overview";
@@ -2427,7 +2431,7 @@ function syncDashboardFilters(selection = dashboardChartSelection) {
   const anyTarget = { course: "All courses", service: "All services", survey: "General surveys" }[kind] || "All courses &amp; services";
   setSelectOptions($("mgrTarget"), targets, anyTarget, target);
   $("mgrTarget").disabled = !targets.length;
-  dashboardFilterPickers.forEach(picker => picker.refresh());
+  refreshSelectPickers($("mgrFilters"));
 }
 
 function dashboardSelection() {
@@ -2648,13 +2652,14 @@ $("mgrTopicTrendSelect").addEventListener("change", renderTrendChart);
 $("mgrTrendSentiment").addEventListener("click", () => {
   if (!$("mgrTopicTrendSelect").value) return;
   $("mgrTopicTrendSelect").value = "";
+  refreshSelectPickers($("mgrTopicTrendSelect"));
   if (rspState.trends) renderTrendChart();
   else $("mgrTrendSentiment").setAttribute("aria-pressed", "true");
 });
 
 function selectDashboardView(view) {
   const showFilters = view === "overview" || view === "alerts";
-  closeDashboardFilterPicker();
+  closeSelectPicker();
   $("mgrFilters").inert = !showFilters;
   $("mgrResetFilters").inert = !showFilters;
   $("mgrDashboardSections").querySelectorAll("[data-dashboard-view]").forEach(button =>
@@ -3198,6 +3203,7 @@ function syncSelection() {
   $("rspRating").value = rspState.rating;
   $("rspLanguage").value = rspState.language;
   $("rspSort").value = rspState.sort;
+  refreshSelectPickers($("explorerSection"));
   press($("rspCommented"), rspState.commented);
   press($("rspPiiToggle"), rspState.pii);
 }
@@ -3469,173 +3475,6 @@ $("rspCommented").addEventListener("click", () => { rspState.commented = !rspSta
 $("rspPiiToggle").addEventListener("click", () => { rspState.pii = !rspState.pii; renderResponses(); });
 const dashboardFilters = $("mgrFilters");
 
-function createDashboardFilterPicker(select) {
-  const field = select.parentElement;
-  const label = field.querySelector("label");
-  const template = $("mgrFilterPickerTemplate").content.cloneNode(true);
-  const trigger = template.querySelector("button");
-  const value = trigger.querySelector("span");
-  const panel = template.querySelector(".mgr-picker");
-  const search = panel.querySelector("input");
-  const list = panel.querySelector("ul");
-  const empty = panel.querySelector(".mgr-picker-empty");
-  label.id = select.id + "Label";
-  trigger.id = label.htmlFor = select.id + "Trigger";
-  value.id = select.id + "Value";
-  panel.id = select.id + "Picker";
-  list.id = select.id + "Options";
-  trigger.setAttribute("popovertarget", panel.id);
-  trigger.setAttribute("aria-labelledby", `${label.id} ${value.id}`);
-  trigger.setAttribute("aria-controls", panel.id);
-  trigger.setAttribute("aria-expanded", "false");
-  search.setAttribute("aria-controls", list.id);
-  list.setAttribute("aria-labelledby", label.id);
-  field.append(template);
-  select.hidden = true;
-
-  let matches = [];
-  let active = -1;
-  function refresh() {
-    trigger.disabled = select.disabled;
-    const text = select.selectedOptions[0]?.textContent || "";
-    if (value.textContent !== text) value.textContent = text;
-    trigger.title = text;
-  }
-
-  function position() {
-    const viewport = window.visualViewport;
-    const left = viewport?.offsetLeft ?? 0;
-    const top = viewport?.offsetTop ?? 0;
-    const width = viewport?.width ?? window.innerWidth;
-    const bottom = top + (viewport?.height ?? window.innerHeight);
-    const anchor = trigger.getBoundingClientRect();
-    const panelWidth = Math.min(Math.max(anchor.width, 260), width - 16);
-    const above = Math.min(anchor.top, bottom) - top - 14;
-    const below = bottom - Math.max(anchor.bottom, top) - 14;
-    const opensBelow = below >= 240 || below >= above;
-    Object.assign(panel.style, {
-      width: panelWidth + "px",
-      left: Math.max(left + 8, Math.min(anchor.left, left + width - panelWidth - 8)) + "px",
-      top: opensBelow ? Math.max(anchor.bottom + 6, top + 8) + "px" : "auto",
-      bottom: opensBelow ? "auto" : window.innerHeight - Math.min(anchor.top - 6, bottom - 8) + "px",
-      maxHeight: Math.min(280, Math.max(0, opensBelow ? below : above)) + "px",
-    });
-  }
-
-  function highlight(index, scroll = false) {
-    list.children[active]?.classList.remove("is-active");
-    active = index;
-    const item = list.children[active];
-    if (!item) {
-      search.removeAttribute("aria-activedescendant");
-      return;
-    }
-    item.classList.add("is-active");
-    search.setAttribute("aria-activedescendant", item.id);
-    if (scroll) item.scrollIntoView({ block: "nearest" });
-  }
-
-  function render() {
-    const terms = search.value.toLocaleLowerCase().trim().split(/\s+/);
-    matches = Array.from(select.options).filter(option => {
-      const text = option.textContent.toLocaleLowerCase();
-      return terms.every(term => text.includes(term));
-    });
-    list.replaceChildren(...matches.map((option, index) => {
-      const item = document.createElement("li");
-      item.id = `${list.id}-${index}`;
-      item.textContent = option.textContent;
-      item.dataset.index = index;
-      item.setAttribute("role", "option");
-      item.setAttribute("aria-selected", String(option.selected));
-      if (option.disabled) item.setAttribute("aria-disabled", "true");
-      return item;
-    }));
-    list.scrollTop = 0;
-    empty.hidden = matches.length > 0;
-    const selected = matches.findIndex(option => option.selected && !option.disabled);
-    highlight(selected >= 0 ? selected : matches.findIndex(option => !option.disabled));
-  }
-
-  function choose(index) {
-    const option = matches[index];
-    if (!option || option.disabled) return;
-    const changed = select.value !== option.value;
-    select.value = option.value;
-    panel.hidePopover();
-    trigger.focus();
-    refresh();
-    if (changed) select.dispatchEvent(new Event("change", { bubbles: true }));
-  }
-
-  trigger.addEventListener("click", event => {
-    event.preventDefault();
-    if (panel.matches(":popover-open")) panel.hidePopover();
-    else panel.showPopover({ source: trigger });
-  });
-  panel.addEventListener("beforetoggle", event => {
-    const opening = event.newState === "open";
-    trigger.setAttribute("aria-expanded", String(opening));
-    if (!opening) return;
-    search.value = "";
-    render();
-    position();
-  });
-  panel.addEventListener("toggle", event => {
-    if (event.newState === "open") highlight(active, true);
-  });
-  panel.addEventListener("focusout", event => {
-    if (event.relatedTarget && event.relatedTarget !== trigger &&
-        !panel.contains(event.relatedTarget) && panel.matches(":popover-open")) {
-      panel.hidePopover();
-    }
-  });
-  list.addEventListener("mousedown", event => {
-    if (event.target.closest("[data-index]")) event.preventDefault();
-  });
-  list.addEventListener("click", event => {
-    const item = event.target.closest("[data-index]");
-    if (item) choose(Number(item.dataset.index));
-  });
-  search.addEventListener("input", render);
-  search.addEventListener("keydown", event => {
-    if (event.isComposing || !["ArrowDown", "ArrowUp", "Enter", "Escape"].includes(event.key)) return;
-    event.preventDefault();
-    if (event.key === "Escape") {
-      panel.hidePopover();
-      trigger.focus();
-    } else if (event.key === "Enter") {
-      choose(active);
-    } else {
-      const direction = event.key === "ArrowDown" ? 1 : -1;
-      for (let index = active + direction; matches[index]; index += direction) {
-        if (matches[index].disabled) continue;
-        highlight(index, true);
-        break;
-      }
-    }
-  });
-  refresh();
-  return { refresh, panel, position };
-}
-
-const dashboardFilterPickers = typeof HTMLElement.prototype.showPopover === "function"
-  ? Array.from(dashboardFilters.querySelectorAll("select"), createDashboardFilterPicker)
-  : [];
-function positionOpenDashboardFilter() {
-  dashboardFilterPickers.find(({ panel }) => panel.matches(":popover-open"))?.position();
-}
-window.addEventListener("resize", positionOpenDashboardFilter);
-window.addEventListener("scroll", positionOpenDashboardFilter, { capture: true, passive: true });
-window.visualViewport?.addEventListener("resize", positionOpenDashboardFilter);
-window.visualViewport?.addEventListener("scroll", positionOpenDashboardFilter);
-function closeDashboardFilterPicker() {
-  dashboardFilterPickers.find(({ panel }) => panel.matches(":popover-open"))?.panel.hidePopover();
-}
-window.addEventListener("ui-language-change", () => {
-  queueMicrotask(() => dashboardFilterPickers.forEach(picker => picker.refresh()));
-});
-
 function refreshFilteredDashboardView() {
   if ($("mgrAlertsView").hidden) return loadDashboardTrend();
   dashboardTrendDirty = true;
@@ -3651,7 +3490,7 @@ dashboardFilters.addEventListener("change", async event => {
   await refreshFilteredDashboardView();
 });
 $("mgrResetFilters").addEventListener("click", async () => {
-  closeDashboardFilterPicker();
+  closeSelectPicker();
   dashboardChartSelection = { ...DASHBOARD_RESET };
   if (!rspState.meta && currentSession) await loadResponsesMeta(currentSession.token, analyticsRequest);
   syncDashboardFilters();
@@ -3778,8 +3617,8 @@ async function checkHealth() {
   }
 })();
 </script>
-<script src="/university-ui.js"></script>
-<script src="/sprint6.js?v=2"></script>
-<script src="/staff-i18n.js?v=11"></script>
+<script src="/university-ui.js?v=1"></script>
+<script src="/sprint6.js?v=9"></script>
+<script src="/staff-i18n.js?v=12"></script>
 </body>
 </html>

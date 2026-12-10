@@ -316,7 +316,7 @@ html[data-theme="dark"] #confirmOk.btn.danger { color: #0e1422; }
 
 .login-ui-tools { width: 100%; max-width: 420px; }
 .preference-block { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--ink-3); }
-.preference-block label { display: inline-flex; align-items: center; gap: 8px; }
+.preference-language { display: inline-flex; align-items: center; gap: 8px; }
 .preference-block select { padding: 6px 30px 6px 10px; border: 1px solid var(--line-strong); border-radius: var(--r-sm); background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23626d80' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 7.5 5 5 5-5'/%3E%3C/svg%3E") right 8px center / 14px no-repeat; appearance: none; font-size: 14px; }
 .appearance-control { display: inline-flex; align-items: center; gap: 4px; }
 .appearance-control span { margin-right: 4px; }
@@ -441,7 +441,109 @@ html[data-theme="dark"] #confirmOk.btn.danger { color: #0e1422; }
   text-overflow: ellipsis;
 }
 .fx-select select:hover { border-color: var(--brand); }
-.fx-select svg { position: absolute; right: 12px; top: 50%; width: 16px; height: 16px; transform: translateY(-50%); pointer-events: none; color: var(--ink-3); }
+.fx-select > svg { position: absolute; right: 12px; top: 50%; width: 16px; height: 16px; transform: translateY(-50%); pointer-events: none; color: var(--ink-3); }
+
+/* Shared select controls, with the native fields kept for form submission. */
+select[data-enhanced-select], :is(.fx-select, .mgr-select):has(> select[data-enhanced-select]) > svg { display: none; }
+.select-picker-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  min-height: 40px;
+  max-width: 100%;
+  padding: 7px 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: 500 14.5px/1.3 var(--sans);
+  text-align: start;
+}
+.select-picker-trigger:not(:disabled):is(:hover, [aria-expanded="true"]) { border-color: var(--brand); }
+.select-picker-trigger:disabled { opacity: .65; cursor: default; }
+.select-picker-trigger[aria-invalid="true"] { border-color: var(--neg); }
+.select-picker-trigger > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.select-picker-trigger > svg { flex: none; width: 16px; height: 16px; color: var(--ink-3); }
+.select-picker-trigger[aria-expanded="true"] > svg { transform: rotate(180deg); }
+.input > .select-picker-trigger {
+  flex: 1;
+  min-height: 44px;
+  padding: 0 13px;
+  border: 0;
+  background: transparent;
+  font-size: 16px;
+}
+.preference-language .select-picker-trigger { min-height: 34px; padding: 5px 9px; font-size: 14px; }
+.fx-select > .select-picker-trigger { max-width: min(320px, 100%); }
+.fx-select > #rspTopicTrigger { max-width: min(240px, 100%); }
+.fx-sort > .select-picker-trigger { min-width: 196px; }
+.select-picker {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 5px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-pop);
+  font-weight: 500;
+}
+.select-picker:popover-open { display: flex; flex-direction: column; gap: 5px; }
+.select-picker-search {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  padding-inline: 9px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+}
+.select-picker-search:focus-within { border-color: var(--brand); }
+.select-picker-search svg { flex: none; width: 16px; height: 16px; color: var(--ink-3); }
+.select-picker .select-picker-search input[type="search"] {
+  appearance: none;
+  width: 100%;
+  min-width: 0;
+  min-height: 36px;
+  height: auto;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-size: 16px;
+}
+.select-picker-options { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.select-picker-options:focus { outline: 0; }
+.select-picker-options li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 7px 9px;
+  border-radius: var(--r-sm);
+  font-size: 14px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.select-picker-options :is(.is-active, li:hover):not([aria-disabled="true"]) { background: var(--brand-soft); }
+.select-picker-options [aria-selected="true"] { color: var(--brand); font-weight: 650; }
+.select-picker-options [aria-selected="true"]::after {
+  content: "";
+  width: 6px;
+  height: 10px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg) translateY(-1px);
+}
+.select-picker-options [aria-disabled="true"] { opacity: .6; cursor: default; }
+.select-picker-empty, .select-picker-error { font-size: 13px; }
+.select-picker-empty { padding: 6px 9px; color: var(--ink-3); }
+.select-picker-error { color: var(--neg); }
 
 /* segmented filters */
 .seg, .fx-seg {
@@ -891,9 +993,9 @@ mark.ph {
   .sidebar-head .logo-text { font-size: 17px; }
 }
 @media (max-width: 640px) {
-  .fx-toolbar .fx-sort, .fx-sort select { width: 100%; max-width: none; }
+  .fx-toolbar .fx-sort, .fx-sort > :is(select, .select-picker-trigger) { width: 100%; max-width: none; }
   .fx-filterbar .fx-select { flex: 1 1 calc(50% - 4px); }
-  .fx-filterbar .fx-select select, .fx-filterbar #rspTopic { width: 100%; max-width: none; }
+  .fx-filterbar .fx-select > :is(select, .select-picker-trigger), .fx-filterbar #rspTopicTrigger { width: 100%; max-width: none; }
   .fx-filterbar .fx-seg { width: 100%; }
   .fx-filterbar .fx-seg button { flex: 1; }
   /* four tones do not fit one row on a phone: a 2x2 grid instead of a cut-off strip */
@@ -905,7 +1007,7 @@ mark.ph {
   .adm-toolbar > * { min-width: 0; }
   .adm-head { align-items: stretch; }
   .head-actions, .scope-select { width: 100%; }
-  .scope-select .fx-select, .scope-select select { flex: 1; max-width: none; width: 100%; }
+  .scope-select .fx-select, .scope-select :is(select, .select-picker-trigger) { flex: 1; max-width: none; width: 100%; }
   .report-lead { padding: 20px 18px 16px; }
   .report-text { font-size: 19px; }
   .report-facts { white-space: normal; }
