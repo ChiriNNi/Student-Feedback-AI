@@ -775,6 +775,7 @@
       </div>
 
       <div class="fx-grid" id="rspList"></div>
+      <button type="button" class="btn-sm fx-load-more" id="rspMore" hidden></button>
       <div class="fx-state" id="rspEmpty" hidden></div>
     </section>
     </section>
@@ -1992,7 +1993,9 @@ function resetPages() {
     sentiment: "", topic: "", tone: "", expanded: { topics: false, aspects: false },
   });
   rspSearch.value = "";
-  rspList.innerHTML = "";
+  rspList.innerHTML = ""; $("rspMore").hidden = true;
+  rspState.view = null;  // no filtered responses stay in memory after sign-out
+  clearTimeout(rspSearchTimer);
   rspEmpty.hidden = true;
   $("rspFilters").hidden = true;
   evalCtx = null;
@@ -2860,7 +2863,7 @@ async function loadResponses() {
   $("mgrAlertSummary").textContent = "Loading alerts…";
   const refresh = $("rspRefresh");
   refresh.disabled = true;
-  rspList.innerHTML = RSP_SKELETON;
+  rspList.innerHTML = RSP_SKELETON; $("rspMore").hidden = true;
   rspList.setAttribute("aria-busy", "true");
   FA_CARDS.forEach(id => { $(id).innerHTML = FA_SKELETON; });
   ["alertAnalysis", "compareAnalysis"].forEach(id => { const el = $(id); if (el) el.innerHTML = FA_SKELETON; });
@@ -2916,7 +2919,7 @@ async function loadResponses() {
 function renderExplorerResult(ok, data, network) {
   fillTopicFilter();
   if (!ok) {
-    rspList.innerHTML = "";
+    rspList.innerHTML = ""; $("rspMore").hidden = true;
     rspCount.textContent = "";
     $("rspScope").textContent = "";
     $("rspContext").textContent = "";
@@ -3266,14 +3269,36 @@ function rspHtml(r, qLabel) {
 
 // Comments start clamped; only the ones that actually overflow get a "Show more" toggle.
 function markLongComments() {
-  rspList.querySelectorAll(".fx-text.is-clamped").forEach(p => {
-    if (p.scrollHeight - p.clientHeight > 1) {
+  // Measure every new comment first and change the page afterwards: alternating a
+  // read and a write per card made the browser recompute the layout once per card.
+  const fresh = [...rspList.querySelectorAll(".fx-text.is-clamped:not([data-measured])")];
+  const overflows = fresh.map(p => p.scrollHeight - p.clientHeight > 1);
+  fresh.forEach((p, i) => {
+    p.dataset.measured = "";
+    if (overflows[i]) {
       p.insertAdjacentHTML("afterend", `<button type="button" class="fx-more" aria-expanded="false" aria-controls="${p.id}">Show more</button>`);
     } else {
       p.classList.remove("is-clamped");
     }
   });
 }
+
+// The explorer shows the filtered list in pages: drawing all of a large demo
+// database (1,300+ cards) at once froze the page on every filter change.
+const RSP_PAGE = 24;
+const rspMore = $("rspMore");
+function appendResponses() {
+  const { list, qLabel } = rspState.view;
+  const start = rspState.view.shown;
+  const page = list.slice(start, start + RSP_PAGE);
+  rspList.insertAdjacentHTML("beforeend", page.map(r => rspHtml(r, qLabel)).join(""));
+  rspState.view.shown = start + page.length;
+  markLongComments();
+  const rest = list.length - rspState.view.shown;
+  rspMore.hidden = rest <= 0;
+  rspMore.textContent = `Show more (${rest})`;
+}
+rspMore.addEventListener("click", appendResponses);
 
 function activeFilters() {
   const q = rspState.q.trim(), filters = [];
@@ -3331,8 +3356,9 @@ function renderResponses() {
   }[rspState.sort];
   if (order) list.sort(order);
   renderKpis(list);
-  rspList.innerHTML = list.map(r => rspHtml(r, qLabel)).join("");
-  markLongComments();
+  rspState.view = { list, qLabel, shown: 0 };
+  rspList.innerHTML = "";
+  appendResponses();
   renderChips();
   rspEmpty.hidden = list.length > 0;
   rspEmpty.innerHTML = items.length || Object.keys(currentScopeParams()).length
@@ -3455,7 +3481,12 @@ rspTarget.addEventListener("change", () => {
   if (rspState.target && !rspState.target.startsWith(`${rspState.kind}:`)) rspState.kind = "";
   loadResponses();
 });
-rspSearch.addEventListener("input", () => { rspState.q = rspSearch.value; renderResponses(); });
+// Wait for a short pause in typing instead of redrawing the list on every letter.
+let rspSearchTimer = 0;
+rspSearch.addEventListener("input", () => {
+  clearTimeout(rspSearchTimer);
+  rspSearchTimer = setTimeout(() => { rspState.q = rspSearch.value; renderResponses(); }, 200);
+});
 $("rspSentimentSeg").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   rspState.sentiment = b.dataset.filterSentiment;

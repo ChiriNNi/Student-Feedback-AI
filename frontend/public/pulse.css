@@ -805,6 +805,7 @@ mark.ph {
 .fx-clear { padding: 4px 6px; border: 0; background: none; color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; }
 
 .fx-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.fx-load-more { display: block; width: auto; min-width: 220px; margin: 18px auto 0; }
 .fx-card { display: grid; align-content: start; gap: 14px; min-width: 0; padding: 20px 22px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); }
 .fx-skeleton { min-height: 180px; }
 .fx-skeleton i:nth-child(1) { width: 40%; } .fx-skeleton i:nth-child(2) { width: 70%; } .fx-skeleton i:nth-child(4) { width: 55%; }
