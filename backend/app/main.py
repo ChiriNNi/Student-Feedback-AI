@@ -5,7 +5,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
-from .config import settings
+from .config import check_public_settings, settings
 from .db import Base, SessionLocal, engine, wait_for_db
 from .routers import actions, admin, analytics, auth, evaluations, reports, management, surveys
 
@@ -15,6 +15,7 @@ log = logging.getLogger("pulse")
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
+    check_public_settings(settings)
     wait_for_db()
     # A PostgreSQL advisory lock makes schema creation + seeding safe with several workers
     with engine.begin() as conn:

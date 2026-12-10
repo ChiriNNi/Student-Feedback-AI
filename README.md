@@ -278,6 +278,44 @@ Staff screens follow the language picker through `frontend/public/staff-i18n.js`
 
 ---
 
+## Deployment (public demo)
+
+The public demo runs on three free services: the static frontend on **Vercel**,
+the FastAPI backend on **Render** (Docker), and PostgreSQL on **Neon**.
+Vercel forwards every `/api/*` request to Render (`frontend/public/vercel.json`),
+so the browser only ever talks to one address and no CORS setup is needed.
+
+1. **Neon** — create a project (region *AWS Europe Central, Frankfurt*) and copy
+   its **pooled** connection string (`postgresql://…-pooler…?sslmode=require`).
+2. **Render** — *New → Blueprint*, select this repository. `render.yaml` creates
+   the `pulse-sdu-api` web service. When asked, paste the Neon string into
+   `DATABASE_URL` and choose a `DEMO_PASSWORD` for the demo accounts.
+   The first start creates the tables and loads the demo data (about a minute).
+   Check `https://pulse-sdu-api.onrender.com/api/health`.
+3. **Vercel** — *Add New → Project*, select this repository, set **Root Directory**
+   to `frontend/public`, framework *Other*, no build command, then deploy.
+   If Render gave the service a different address, change the `destination`
+   in `frontend/public/vercel.json` to it.
+
+Notes:
+
+- The free Render service sleeps after about 15 minutes without requests; the
+  first request afterwards takes up to a minute and may fail once through the
+  Vercel proxy — refresh the page. Open the site a few minutes before a
+  presentation.
+- The public demo uses the `DEMO_PASSWORD` set in Render, not the password from
+  this README. Never commit it. The sign-in page shows the demo-account hint
+  only on `localhost`. The password is applied when the demo accounts are first
+  created; to change it later, use **Change password** in the account.
+- With `PUBLIC_DEPLOYMENT=true` (set in `render.yaml`) the backend refuses to
+  start if `JWT_SECRET` or `DEMO_PASSWORD` is empty or equals a value published
+  in this repository.
+- The backend listens on `$PORT` when the platform sets it, and on 8000 otherwise.
+  `DATABASE_URL` may use the `postgres://` or `postgresql://` form that hosting
+  providers show.
+
+---
+
 ## Stopping / resetting
 
 ```powershell

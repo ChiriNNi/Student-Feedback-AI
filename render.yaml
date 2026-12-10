@@ -1,0 +1,30 @@
+# Render Blueprint for the Pulse API (FastAPI in Docker).
+# The database is hosted on Neon: paste its connection string into DATABASE_URL
+# when Render asks for it. The frontend is hosted on Vercel (frontend/public/vercel.json).
+services:
+  - type: web
+    name: pulse-sdu-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        sync: false # Neon connection string, entered in the Render dashboard
+      - key: DEMO_PASSWORD
+        sync: false # password of the demo accounts on the public site
+      - key: JWT_SECRET
+        generateValue: true
+      - key: SEED_DEMO_DATA
+        value: "true"
+      - key: PUBLIC_DEPLOYMENT
+        value: "true" # refuse to start with the passwords published in the repository
+      - key: DB_POOL_SIZE
+        value: "5"
+      - key: DB_MAX_OVERFLOW
+        value: "5"
+      - key: CORS_ORIGINS
+        value: https://pulse-sdu.vercel.app

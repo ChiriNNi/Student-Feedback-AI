@@ -413,7 +413,12 @@
     setPlaceholder("#fbSearch", "search_courses");
 
     const demo = document.querySelector(".demo");
-    if (demo) {
+    // The demo password published in the repository only works on a local copy.
+    // A public deployment uses its own DEMO_PASSWORD, so the hint is not shown there.
+    const localCopy = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
+    if (demo && !localCopy) demo.remove();
+    else if (demo) {
+      demo.hidden = false;  // hidden in the markup, so the hint never flashes on a public host
       demo.innerHTML = `<button type="button" class="demo-toggle" aria-expanded="false">${text("demo_title")}</button>
         <div class="demo-body" hidden><span>${text("demo_hint")} <b>Pulse#2026</b></span><br>
           <button type="button" data-demo="240103083">student · 240103083</button><br>
